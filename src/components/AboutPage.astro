@@ -32,15 +32,15 @@ const story = lang === 'zh-TW'
 
 const facts = lang === 'zh-TW'
   ? [
-      { label: '最近職稱', value: 'Game Client Tech Lead' },
-      { label: '最近公司', value: '新數字有限公司' },
-      { label: '經歷', value: '11 年遊戲產業 / 4 家公司' },
+      { label: '目前職稱', value: 'Senior Game Developer' },
+      { label: '目前公司', value: 'A5Labs' },
+      { label: '經歷', value: '11 年遊戲產業 / 5 家公司' },
       { label: '語言', value: '繁體中文（母語）· English' },
     ]
   : [
-      { label: 'Most recent role', value: 'Game Client Tech Lead' },
-      { label: 'Most recent company', value: 'Newdigit Co., Ltd.' },
-      { label: 'Experience', value: '11 years across 4 companies' },
+      { label: 'Current role', value: 'Senior Game Developer' },
+      { label: 'Current company', value: 'A5Labs' },
+      { label: 'Experience', value: '11 years across 5 companies' },
       { label: 'Languages', value: 'Traditional Chinese (native) · English' },
     ];
 
@@ -54,12 +54,14 @@ const stack = [
 
 const timeline = lang === 'zh-TW'
   ? [
+      { when: '2026.07 – 現在', where: 'A5Labs', role: 'Senior Game Developer', what: '主導撲克桌面客戶端的效能量測工具，累積 9 個版本的效能數據；找出彈窗讓所有視窗一起停住的原因，每次開啟的文字重畫從 131 次降到 47 次；把 GPU 壓縮貼圖接進撲克小遊戲，貼圖記憶體減少 73%；設計手機瀏覽器記憶體上限的量測工具，在三台實機上完成量測。' },
       { when: '2024.02 – 2026.11', where: '新數字有限公司（XGaming）', role: 'Game Client Tech Lead', what: '帶約 10 人的 Cocos 團隊，負責德州撲克的 Web／PWA、原生 App、Telegram Mini App 與子遊戲平台；2026 年起兼管 CI/CD 與正式環境維運。' },
       { when: '2020.08 – 2024.02', where: '樂榮科技', role: 'FrontEnd Develop Lead', what: '主導前端由 PixiJS 轉 Cocos Creator、建立 CI/CD；開發德州撲克與小遊戲。' },
       { when: '2019.03 – 2020.08', where: '奇點數位科技', role: '程式主任', what: '主導前端由 Egret 轉 Cocos Creator，兼做後台（Django、Vue）；開發 Slot 與撲克。' },
       { when: '2013.07 – 2019.03', where: '向上國際科技', role: 'Senior Mobile Game Programmer', what: '以 Cocos2d-x／Cocos Creator 開發 Slot、棋牌與視訊遊戲，參與組建研發團隊。' },
     ]
   : [
+      { when: '2026.07 – Present', where: 'A5Labs', role: 'Senior Game Developer', what: 'Lead development of the performance lab for a desktop poker client, now covering 9 releases. Traced a popup that froze every open window and cut its label redraws per open from 131 to 47. Integrated GPU-compressed textures into a poker mini-game (texture memory −73%). Built a tool that measures mobile browser memory limits and ran it on three physical devices.' },
       { when: '2024.02 – 2026.11', where: 'Newdigit Co., Ltd. (XGaming)', role: 'Game Client Tech Lead', what: 'Led a ~10-engineer Cocos team across Texas Hold’em (web/PWA, native apps, Telegram Mini App) and a sub-game platform; from 2026 I also owned CI/CD and production operations.' },
       { when: '2020.08 – 2024.02', where: 'ArionLabs', role: 'FrontEnd Develop Lead', what: 'Led the front-end move from PixiJS to Cocos Creator and set up CI/CD; built Texas Hold’em and casual games.' },
       { when: '2019.03 – 2020.08', where: 'Singularity', role: 'Lead Programmer', what: 'Led the front-end move from Egret to Cocos Creator and built back-office tools (Django, Vue); shipped slot and poker games.' },
