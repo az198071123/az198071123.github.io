@@ -40,7 +40,7 @@ export const ui = {
     'home.about.eyebrow': '關於',
     'home.about.title': '一個把 10 秒以上手動流程都寫成腳本的人',
     'home.about.body':
-      '我是 Kano（洪嘉濃）。過去十一年我在四家公司做遊戲，從拉霸、德州撲克、麻將、輪盤到捕魚機，全都動手寫過。最近一份工作是新數字有限公司（XGaming）的 Game Client Tech Lead（2024.02 – 2026.11）。',
+      '我是 Kano（洪嘉濃）。過去十一年我在五家公司做遊戲，從拉霸、德州撲克、麻將、輪盤到捕魚機，全都動手寫過。目前在 A5Labs 擔任 Senior Game Developer，專注撲克客戶端的效能量測與卡頓排查；先前是新數字有限公司（XGaming）的 Game Client Tech Lead（2024.02 – 2026.11）。',
     'home.about.more': '更多關於我 →',
 
     'project.challenges': '面對的挑戰',
@@ -90,7 +90,7 @@ export const ui = {
     'home.about.eyebrow': 'About',
     'home.about.title': 'Anything manual over ten seconds becomes a script',
     'home.about.body':
-      'I’m Kano Hong. Eleven years of shipping games across four companies — slot, Texas Hold’em, mahjong, roulette, fishing. Most recently Game Client Tech Lead at Newdigit Co., Ltd. (XGaming), 2024.02 – 2026.11.',
+      'I’m Kano Hong. Eleven years of shipping games across five companies — slot, Texas Hold’em, mahjong, roulette, fishing. I’m now a Senior Game Developer at A5Labs, working on performance measurement and freeze diagnosis for poker clients. Before that I was Game Client Tech Lead at Newdigit Co., Ltd. (XGaming), 2024.02 – 2026.11.',
     'home.about.more': 'More about me →',
 
     'project.challenges': 'Challenges',
