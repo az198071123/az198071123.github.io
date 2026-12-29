@@ -1,0 +1,68 @@
+---
+title: How much memory can a mobile browser tab really use?
+summary: H5 games were being killed by the system after a while, and nobody knew where the limit was. I built a test page that runs from a URL on any phone, measured the real limit on three devices, and verified that JS and textures draw from one shared budget.
+year: '2026'
+role: Senior Game Developer
+company: A5Labs
+impact:
+  role: 'The method, the tool, the measurements and the report were all mine.'
+  team: 'Just me'
+  timeline: 'August 2026'
+  results:
+    - 'Measured the tab memory limit on iPhone SE 2, iPhone 15 Pro and Zenfone 8, with three runs less than 2% apart'
+    - 'Predicted a 1,640 MB limit for mixed use; measured the same'
+stack:
+  - TypeScript
+  - WebGL
+  - iOS Safari
+  - Android Chrome
+tags:
+  - Performance
+  - Memory
+  - H5
+cover: /covers/mobile-memory-limits-en.jpg
+featured: true
+order: 3
+lang: en
+slug: mobile-memory-limits
+---
+
+import MemoryLimits from '~/components/demos/MemoryLimits.astro';
+
+<MemoryLimits lang="en" />
+
+## The problem
+
+After a while of play on a phone, the system would sometimes kill an H5 game's whole page. We knew it was memory, but couldn't answer the most basic question: **how much can this phone actually use?**
+
+Without a limit there is no way to set a budget, or to say how close to the edge we are.
+
+## My role
+
+The method, the tool, the measurements and the report were all mine.
+
+## Decision 1: leave a record before the page dies
+
+To measure a limit you have to hit it, and at that moment the page simply disappears, with no chance to report anything.
+
+So I reversed the order: **save progress before every allocation.** When the page is reopened after being killed, it can read how far it got last time.
+
+It is a standalone web page. There is no app to install and no cable: open a URL on the phone and run the test. A new phone takes the same steps.
+
+## Decision 2: measure the limit, don't derive it from RAM
+
+The obvious shortcut is to estimate from the spec sheet, and the results show why that fails. The iPhone 15 Pro has 2.67× the RAM of the iPhone SE 2 but only 1.32× the tab limit. The Zenfone 8, with about as much RAM as the iPhone 15 Pro, has 2.5× its limit.
+
+## Decision 3: test the understanding with a prediction
+
+With the JS limit known, a more practical question remained: where do textures count?
+
+My hypothesis was that JS and textures share one budget. If so, I should be able to calculate the limit for mixed use in advance. For the mixed test on the iPhone 15 Pro I wrote down 1,640 MB first, then measured it. The result was the same.
+
+That means saving textures and saving JS both save the same budget, so the team can start with whichever is cheaper.
+
+## What I learned
+
+- **The measuring tool uses memory too.** While tracking memory on real devices I found the tooling itself raised the numbers, so I added a control group without it.
+- **Predict first, then measure.** Explaining a number afterwards is easy. Calling it beforehand shows you understand it.
+- **Three phones aren't every phone.** These results belong to specific models and OS versions, and a new OS means measuring again. That makes the tool worth more than the numbers.

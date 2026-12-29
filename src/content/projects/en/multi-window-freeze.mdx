@@ -1,0 +1,97 @@
+---
+title: Why did opening one popup freeze every table?
+summary: Whenever one popup opened, the lobby and every table froze together for 170–264 ms, in 14 of 14 opens. Too much text was being redrawn in a single frame, saturating the GPU process all windows share. The fix shipped in December 2026.
+year: '2026'
+role: Senior Game Developer
+company: A5Labs
+impact:
+  role: 'I did the measurement, the root-cause analysis and the fix for this popup.'
+  timeline: 'Shipped in the December 2026 release'
+  results:
+    - 'Text redraws per open: 131 → 47'
+    - 'Extra GPU work on open: 103 → 29 ms (measured on the first version of the fix)'
+stack:
+  - Electron
+  - Cocos Creator
+  - TypeScript
+  - Chrome Tracing
+tags:
+  - Performance
+  - Debugging
+  - Multi-window
+cover: /covers/multi-window-freeze-en.jpg
+featured: true
+order: 1
+lang: en
+slug: multi-window-freeze
+---
+
+import BeforeAfter from '~/components/BeforeAfter.astro';
+import StepFlow from '~/components/demos/StepFlow.astro';
+
+<BeforeAfter
+  caption="The cost of opening the same popup once. GPU work was measured on the first version of the fix."
+  rows={[
+    { label: 'Text redraws', before: 131, after: 47, text: '131 → 47' },
+    { label: 'Extra GPU work on open', before: 103, after: 29, text: '103 → 29 ms' },
+  ]}
+/>
+
+## The problem
+
+The desktop client can have many tables open at once. Each window is a separate process, so what happens at one table shouldn't affect another.
+
+But recordings from real games showed that when one particular popup opened, **the lobby and every table froze together for 170–264 ms**. It happened in 14 of 14 opens.
+
+## My role
+
+I did the measuring, the diagnosis and the fix. To reproduce it, I first built a recorder that works on the packaged app and a script that plays hands automatically, so I didn't have to wait for the problem to show up.
+
+## Decision 1: look for the layer they share
+
+If separate processes stop at the same moment, they are stuck on the same thing. In Electron each window has its own renderer, but there is only one GPU process, and every window uses it.
+
+In the frame when the popup opened, a large amount of text redrew at once, and each piece had to be turned into a texture again and sent to the GPU. All of that work went into one queue, and the other windows could only wait.
+
+<StepFlow
+  play="Open the popup"
+  caption="The work one open sends to the GPU process, before and after."
+  columns={[
+    { title: 'Before', steps: [
+      { text: 'Build a new popup every time' },
+      { text: 'Redraw text 131 times in one frame' },
+      { text: 'The shared GPU process fills up' },
+      { text: 'Every window waits' },
+    ] },
+    { title: 'After', steps: [
+      { text: 'Hide on close, reuse next time', note: 'no rebuild' },
+      { text: 'Drop duplicate redraws: 47 left', note: '−64%' },
+      { text: 'The GPU process frees up quickly' },
+      { text: 'Other windows wait less' },
+    ] },
+  ]}
+/>
+
+## Decision 2: do less, then reuse
+
+The fix has two parts:
+
+- **Remove duplicate redraws.** Some text was drawn more than once during a single open, when only the last draw was needed.
+- **Hide on close and reuse on the next open.** Text that is already drawn doesn't need drawing again.
+
+The portrait layout deliberately does not reuse the popup, because testing showed the layout could shift. I preferred less speed-up over a screen that is occasionally laid out wrong.
+
+In the packaged app's lobby with fixed data, the longest frame is 50–55 ms on the first open and 8–12 ms on reuse. Those conditions differ from the real games behind the 170–264 ms figure, so the two can't be divided into one headline number.
+
+## Two more causes from the same investigation
+
+There was more than one reason for the stutter. The same tools turned up two others, which a colleague and my manager fixed:
+
+- **Reconnecting** ran a synchronous computation that stopped a table for about 0.5 seconds.
+- **Minimizing the lobby on Windows** dropped it to 1 frame per second, which slowed the tables that depend on it. I first suspected a saturated GPU; the diagnostic recordings proved me wrong.
+
+## What I learned
+
+- **Ask what they share.** When independent things fail together, the cause is usually in the shared layer.
+- **One symptom can have several causes.** After fixing one, measure what's left again instead of assuming it is the same problem.
+- **Numbers travel with their conditions.** A before/after taken under different conditions doesn't belong in one sentence, however good it looks.
