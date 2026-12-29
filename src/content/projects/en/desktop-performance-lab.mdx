@@ -1,0 +1,90 @@
+---
+title: 'A desktop performance lab: putting numbers on “it feels slower”'
+summary: A multi-window Electron poker client had no performance data at all. I took over the internal measuring tool, made it a standalone package that runs full tests unattended and uploads its own reports. It has measured 9 releases so far, and QA uses it too.
+year: '2026'
+role: Senior Game Developer
+company: A5Labs
+impact:
+  role: 'My manager built the first version. I took over in August 2026 and have led development since, writing about 90% of the commits in the package.'
+  timeline: 'Since August 2026, in active use'
+  results:
+    - '9 releases measured; also used by QA and my manager'
+    - 'macOS memory readings within 0.05 MiB of the system tool in 35 of 36 comparisons'
+    - 'About 22,000 lines moved into a standalone package, leaving a 104-line interface in the product'
+stack:
+  - Electron
+  - TypeScript
+  - Cocos Creator
+  - Sentry
+tags:
+  - Performance
+  - Tooling
+  - Measurement
+cover: /covers/desktop-performance-lab-en.jpg
+featured: true
+order: 0
+lang: en
+slug: desktop-performance-lab
+---
+
+import StepFlow from '~/components/demos/StepFlow.astro';
+
+## The problem
+
+This is a desktop poker client: one lobby plus several tables open at once, each window running as its own process.
+
+There was no performance data. If a new version got slower or heavier, all we had was a feeling, and no way to say which window or which version it started with.
+
+## My role
+
+My manager built the first version of the measuring tool. I took it over in August 2026 and have led its architecture, test flow, reports and detection features since then.
+
+<StepFlow
+  play="Run the flow"
+  caption="How a new version gets from build to conclusion."
+  columns={[
+    { title: 'Before', steps: [
+      { text: 'Build a new version' },
+      { text: 'No performance data to look at' },
+      { text: 'Someone thinks it got slower' },
+      { text: 'No idea which version or window it started with' },
+    ] },
+    { title: 'Now', steps: [
+      { text: 'Build a new version' },
+      { text: 'Full test runs itself, stage by stage', note: 'unattended' },
+      { text: 'Report uploads automatically', note: 'compared with a baseline' },
+      { text: 'We can see which window and which metric changed' },
+    ] },
+  ]}
+/>
+
+## Decision 1: get the tool out of the product
+
+The measuring code lived inside the game project, so changing the tool meant touching the product. I moved about 22,000 lines into a standalone package and left a 104-line interface behind. The tool now ships on its own schedule, and what the product has to integrate fits on a couple of screens.
+
+## Decision 2: if two numbers can't be compared, don't compare them
+
+The most dangerous report isn't one with no numbers. It's one with a reasonable-looking number that isn't comparable. So the rules live in the tool:
+
+- Reports from displays with different refresh rates are not compared on FPS.
+- Reports from different machines or hardware raise a warning first.
+- A test that didn't finish can't become an official report.
+- Every report states which kind of build it measured.
+
+The measurements need checking too. I compared memory readings with the macOS system tool one by one: 35 of 36 were within 0.05 MiB.
+
+## Decision 3: catch the hitch, not just the average
+
+What players notice is rarely the average FPS. It's the moment everything stops. So I added main-process stall and window-freeze detection, lobby stall monitoring, multi-table snapshots and memory recording.
+
+These went straight to work in the [multi-window freeze investigation](../multi-window-freeze/).
+
+## Making it usable by others
+
+A tool only I can run isn't worth much. I wrote a QA guide, recorded a demo video and gave the interface three languages. A full test uploads its report when it finishes and the report page refreshes daily, so QA can run it without knowing the internals.
+
+## What I learned
+
+- **A measuring tool can affect the product.** One version added a launch flag for reading memory, and it interfered with login in the test environment. It is now switched on only when needed.
+- **Refusing to compare is a feature.** People trust the comparable numbers because the tool says plainly when two reports aren't.
+- **Make it run unattended before making it measure more.** A test someone has to babysit stops being run the first busy week.

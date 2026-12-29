@@ -1,0 +1,42 @@
+---
+// 三台手機：實體記憶體 vs 瀏覽器分頁實際能用到的上限（靜態長條，同一把尺）。
+interface Props { lang?: 'zh-TW' | 'en' }
+const { lang = 'zh-TW' } = Astro.props;
+const zh = lang === 'zh-TW';
+const devices = [
+  { name: 'iPhone SE 2', ram: 3, limit: 1520 },
+  { name: 'iPhone 15 Pro', ram: 8, limit: 2000 },
+  { name: 'Zenfone 8', ram: 7.4, limit: 5090 },
+];
+const max = 8 * 1024;
+const T = zh
+  ? { ram: '實體記憶體', limit: '分頁上限（JS）', caption: '同一台手機連續量三次，結果差距在 2% 以內。長條用同一把尺。' }
+  : { ram: 'Physical RAM', limit: 'Tab limit (JS)', caption: 'Three runs per phone, less than 2% apart. All bars share one scale.' };
+---
+
+<figure class="limits">
+  {devices.map((d) => (
+    <div class="device">
+      <p class="name">{d.name}</p>
+      <div class="line"><span class="k">{T.ram}</span><span class="track"><span class="bar ram" style={`width:${(d.ram * 1024 / max) * 100}%`} /></span><span class="v">{d.ram} GB</span></div>
+      <div class="line"><span class="k">{T.limit}</span><span class="track"><span class="bar" style={`width:${(d.limit / max) * 100}%`} /></span><span class="v">{d.limit.toLocaleString('en-US')} MB</span></div>
+    </div>
+  ))}
+  <figcaption>{T.caption}</figcaption>
+</figure>
+
+<style>
+  .limits { margin: 2rem 0; padding: 1.25rem 1.5rem; border: 1px solid var(--rule); border-radius: 4px; background: var(--paper-tint); display: grid; gap: 1.1rem; }
+  .name { margin: 0 0 0.35rem; font-weight: 600; color: var(--ink); }
+  .line { display: grid; grid-template-columns: 8.5rem 1fr 5rem; gap: 0.75rem; align-items: center; font-size: var(--step--1); color: var(--ink-soft); }
+  .line + .line { margin-top: 0.3rem; }
+  .track { display: block; height: 0.7rem; }
+  .bar { display: block; height: 100%; border-radius: 2px; background: var(--accent); }
+  .bar.ram { background: var(--rule); }
+  .v { font-family: var(--font-mono); font-size: var(--step--2); text-align: right; white-space: nowrap; }
+  figcaption { font-size: var(--step--1); color: var(--ink-faint); }
+  @media (max-width: 640px) {
+    .line { grid-template-columns: 1fr 5rem; }
+    .k { grid-column: 1 / -1; }
+  }
+</style>
